@@ -14,7 +14,6 @@ Dokumen ini mendefinisikan kebutuhan fungsional frontend MiniShop. Sumbernya ada
 **Tidak termasuk** (mengikuti keterbatasan backend):
 - Registrasi atau login customer.
 - Payment gateway.
-- Upload gambar (hanya input URL).
 - Restore produk yang sudah di-soft delete.
 - Ubah status atau hapus order.
 - Halaman publik untuk melihat order lama.
