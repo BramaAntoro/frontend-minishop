@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { getPublicProduct } from '@/lib/catalog';
@@ -11,7 +11,7 @@ import { useToast } from '@/context/ToastContext';
 import { PublicShell } from '@/components/public/PublicShell';
 import { Spinner } from '@/components/ui/Spinner';
 
-export default function ProductDetailPage() {
+function ProductDetailContent() {
   const { slug } = useParams<{ slug: string }>();
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
@@ -26,4 +26,12 @@ export default function ProductDetailPage() {
   if (!product) return null;
   const add = () => { const message = addItem(product, quantity); showToast(message ?? 'Ditambahkan ke keranjang.', message ? 'info' : 'success'); };
   return <PublicShell><div className="mb-5"><Link href="/" className="text-sm text-glacier hover:underline">‹ Kembali ke katalog</Link></div><div className="grid gap-8 md:grid-cols-2"><div className="relative aspect-square overflow-hidden rounded border border-line bg-mist">{product.image_url ? <img src={product.image_url} alt={product.name} className="h-full w-full object-cover" onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : <div className="flex h-full items-center justify-center text-slate">Tidak ada gambar</div>}</div><div className="space-y-4"><h1 className="font-display text-4xl font-bold text-spruce">{product.name}</h1><p className="text-2xl font-bold">{formatRupiah(product.price)}</p><p className="text-slate">{product.description}</p><p className="text-sm text-slate">Kategori: {product.category?.name ?? '-'}</p><p className="font-semibold">{product.stock === 0 ? 'Stok habis' : product.stock <= 5 ? `Tersisa ${product.stock}` : `Stok tersedia (${product.stock})`}</p>{product.stock > 0 ? <div className="flex items-center gap-3"><label htmlFor="quantity" className="text-sm font-semibold">Jumlah</label><input id="quantity" type="number" min={1} max={product.stock} value={quantity} onChange={(e) => setQuantity(Math.max(1, Math.min(product.stock, Number(e.target.value) || 1)))} className="h-10 w-20 rounded border border-stone px-2" /><button type="button" onClick={add} className="rounded bg-spruce px-5 py-2.5 font-semibold text-snow">Tambah ke keranjang</button></div> : null}</div></div></PublicShell>;
+}
+
+export default function ProductDetailPage() {
+  return (
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center"><Spinner className="h-6 w-6" label="Memuat produk..." /></div>}>
+      <ProductDetailContent />
+    </Suspense>
+  );
 }
