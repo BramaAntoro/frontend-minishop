@@ -10,8 +10,7 @@ import type { Order, OrderStatus } from '@/types/order';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { StatusBadge, type StatusBadgeVariant } from '@/components/ui/StatusBadge';
 import { Spinner } from '@/components/ui/Spinner';
-
-export const ORDERS_RETURN_STORAGE_KEY = 'minishop_admin_orders_return_to';
+import { ORDERS_RETURN_STORAGE_KEY } from '@/lib/adminOrdersReturn';
 const statuses: Record<OrderStatus, { label: string; variant: StatusBadgeVariant }> = {
   pending: { label: 'Pending', variant: 'warning' }, completed: { label: 'Selesai', variant: 'success' }, cancelled: { label: 'Dibatalkan', variant: 'danger' },
 };
