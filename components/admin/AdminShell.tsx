@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useAuth } from '@/context/AuthContext';
-import { Spinner } from '@/components/ui/Spinner';
 
 interface NavItem {
   label: string;
@@ -20,9 +18,7 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { user, logout } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
@@ -45,14 +41,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [drawerOpen]);
-
-  const handleLogout = async () => {
-    if (isLoggingOut) {
-      return;
-    }
-    setIsLoggingOut(true);
-    await logout();
-  };
 
   const renderNavLinks = () => (
     <nav aria-label="Navigasi admin" className="flex-1 space-y-1 px-3 py-4">
@@ -103,32 +91,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
     </nav>
   );
 
-  const renderUserFooter = () => (
-    <div className="border-t border-snow/15 p-4">
-      {user ? (
-        <div className="mb-3">
-          <p className="truncate text-sm font-semibold text-snow">{user.name}</p>
-          <p className="truncate text-xs text-snow/75">{user.email}</p>
-        </div>
-      ) : null}
-      <button
-        type="button"
-        onClick={handleLogout}
-        disabled={isLoggingOut}
-        className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-[6px] border border-snow/25 bg-transparent px-4 text-sm font-semibold text-snow transition-colors hover:bg-snow/10 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {isLoggingOut ? (
-          <>
-            <Spinner className="h-4 w-4" />
-            <span>Keluar...</span>
-          </>
-        ) : (
-          <span>Keluar</span>
-        )}
-      </button>
-    </div>
-  );
-
   return (
     <div className="min-h-screen bg-fog text-spruce lg:flex">
       {/* Desktop sidebar */}
@@ -140,7 +102,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <div className="text-xs font-medium text-snow/75">Panel Admin</div>
         </div>
         {renderNavLinks()}
-        {renderUserFooter()}
       </aside>
 
       {/* Mobile header */}
@@ -203,7 +164,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
               </button>
             </div>
             {renderNavLinks()}
-            {renderUserFooter()}
           </aside>
         </div>
       ) : null}

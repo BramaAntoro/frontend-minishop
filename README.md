@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-MiniShop Frontend adalah aplikasi toko online berbasis Next.js. Pengunjung dapat melihat katalog, mencari dan memfilter produk, mengelola cart, melakukan checkout, serta melihat ringkasan order berhasil. Admin dapat login dan mengelola produk, kategori, serta membaca order melalui area `/admin`.
+MiniShop Frontend adalah aplikasi toko online berbasis Next.js. Pengunjung dapat melihat katalog, mencari dan memfilter produk, mengelola cart, melakukan checkout, serta melihat ringkasan order berhasil. Area pengelolaan tersedia melalui `/admin`.
 
 Frontend berkomunikasi dengan REST API Laravel pada repository `backend-minishop`. Cart disimpan di browser dan harga final order selalu ditentukan backend.
 
@@ -14,7 +14,7 @@ Frontend berkomunikasi dengan REST API Laravel pada repository `backend-minishop
 | UI | React `19.3.1` | Komponen interaktif untuk katalog, cart, checkout, dan admin. |
 | Bahasa | TypeScript | Tipe request/response API dan state lebih aman. |
 | Styling | Tailwind CSS `4.3.3` | Responsive design dengan perubahan kode yang kecil. |
-| API client | `fetch` terpusat di `lib/api.ts` | Header, token Sanctum, dan normalisasi error konsisten. |
+| API client | `fetch` terpusat di `lib/api.ts` | Request dan normalisasi error konsisten. |
 | Penyimpanan client | `localStorage` dan `sessionStorage` | Persist cart dan ringkasan order tanpa endpoint order publik. |
 
 ## 3. Menjalankan Lokal
@@ -49,15 +49,13 @@ Buka `http://localhost:3000`.
 
 ### Data development
 
-Data produk, kategori, admin, dan order dibuat oleh backend:
+Data produk, kategori, dan order dibuat oleh backend:
 
 ```bash
 cd ../backend-minishop
 php artisan migrate:fresh --seed
 php artisan db:seed --class=OrderSeeder
 ```
-
-Akun admin development: `admin@minishop.com` / `password`.
 
 ### Pemeriksaan kode
 
@@ -76,8 +74,6 @@ Semua pemanggilan API dilakukan melalui `lib/api.ts`, `lib/catalog.ts`, `lib/che
 | `GET` | `/api/products?search=&category=&page=&limit=&sort=&direction=` | Publik | Daftar katalog dan pagination. |
 | `GET` | `/api/products/{slug}` | Publik | Detail produk dan refresh data cart. |
 | `POST` | `/api/checkout` | Publik | Membuat order dari `customer_name`, `customer_email`, dan `items`. |
-| `POST` | `/api/login` | Publik | Login admin dan menerima bearer token. |
-| `POST` | `/api/logout` | Bearer | Logout admin. |
 | `GET` | `/api/admin/products` | Admin | Daftar produk admin. |
 | `POST` | `/api/admin/products` | Admin | Tambah produk. |
 | `GET` | `/api/admin/products/{id}` | Admin | Detail produk. |
@@ -122,18 +118,12 @@ Format error yang dipakai frontend:
 { "message": "Data yang diberikan tidak valid.", "errors": { "customer_email": ["Email tidak valid."] } }
 ```
 
-Request admin menyertakan:
-
-```http
-Authorization: Bearer <token>
-```
-
 ## 5. Known Limitations
 
 - Payment gateway belum tersedia; checkout langsung menghasilkan status order dari backend.
 - Belum ada halaman publik untuk membaca order lama; ringkasan hanya tersedia setelah checkout melalui `sessionStorage`.
 - Cart tersimpan per browser dan tidak tersinkron antar perangkat.
-- Token admin disimpan di sisi client dan tidak memakai cookie `httpOnly`.
+- Endpoint admin saat ini tidak memakai autentikasi; gunakan hanya di jaringan tepercaya atau tambahkan gateway sebelum produksi.
 - UI frontend tidak menyediakan restore produk soft delete atau perubahan status order.
 - Detail order hanya read-only.
 - Jika backend tidak berjalan atau URL API salah, katalog, cart refresh, dan checkout tidak dapat mengambil data.
