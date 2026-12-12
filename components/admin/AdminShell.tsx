@@ -15,7 +15,7 @@ interface NavItem {
 const ADMIN_NAV_ITEMS: NavItem[] = [
   { label: 'Produk', href: '/admin/products' },
   { label: 'Kategori', href: '/admin/categories' },
-  { label: 'Order', disabled: true },
+  { label: 'Order', href: '/admin/orders' },
 ];
 
 export function AdminShell({ children }: { children: ReactNode }) {

@@ -197,16 +197,16 @@ Dokumen ini mendefinisikan kebutuhan fungsional frontend MiniShop. Sumbernya ada
 - [x] Jika `200`: muat ulang daftar dan tampilkan notifikasi sukses.
 
 ### FR-ADM-ORD-01 Daftar order
-- [ ] `GET /api/admin/orders` dengan pagination (default `limit` 10).
-- [ ] Filter: `search` (nomor order, nama, atau email), `status` (`pending` / `completed` / `cancelled`), `date_from` dan `date_to` (format `YYYY-MM-DD`).
-- [ ] Sort: `created_at`, `total_amount`, dengan `direction`.
-- [ ] Kolom: `order_number`, pelanggan, `items_count`, `total_amount`, `status`, tanggal.
-- [ ] Semua filter tersimpan di URL query.
+- [x] `GET /api/admin/orders` dengan pagination (default `limit` 10).
+- [x] Filter: `search` (nomor order, nama, atau email), `status` (`pending` / `completed` / `cancelled`), `date_from` dan `date_to` (format `YYYY-MM-DD`).
+- [x] Sort: `created_at`, `total_amount`, dengan `direction`.
+- [x] Kolom: `order_number`, pelanggan, `items_count`, `total_amount`, `status`, tanggal.
+- [x] Semua filter tersimpan di URL query.
 
 ### FR-ADM-ORD-02 Detail order
-- [ ] `GET /api/admin/orders/{id}`.
-- [ ] Menampilkan data pelanggan, status, total, dan daftar `items` (snapshot nama dan harga saat order).
-- [ ] Read-only: tidak ada aksi ubah status atau hapus.
+- [x] `GET /api/admin/orders/{id}`.
+- [x] Menampilkan data pelanggan, status, total, dan daftar `items` (snapshot nama dan harga saat order).
+- [x] Read-only: tidak ada aksi ubah status atau hapus.
 
 ---
 
@@ -253,7 +253,7 @@ Akun admin dev dari seeder: `admin@minishop.com` / `password`. Jangan di-hardcod
 - [ ] Cart tidak bisa melebihi stok, total dihitung benar, dan cart bertahan setelah refresh.
 - [ ] Checkout sukses mengosongkan cart dan menampilkan ringkasan order. Checkout gagal karena stok (`422`) menandai item terkait tanpa menghapus cart.
 - [ ] Klik ganda pada tombol checkout hanya mengirim satu request.
-- [ ] Admin dapat login, melakukan CRUD produk dan kategori, serta melihat daftar dan detail order.
+- [x] Admin dapat login, melakukan CRUD produk dan kategori, serta melihat daftar dan detail order.
 - [x] Halaman admin tidak dapat diakses tanpa token; `401` mengembalikan pengguna ke login.
 - [x] Hapus kategori menangani ketiga kondisi (`409` produk aktif, `409` butuh konfirmasi, `200`).
 - [x] Semua halaman dapat dipakai pada lebar layar ponsel.
