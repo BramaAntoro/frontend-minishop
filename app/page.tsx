@@ -1,69 +1,19 @@
-import Image from "next/image";
-
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
-}
+'use client';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { getPublicCategories, getPublicProducts } from '@/lib/catalog';
+import { ApiError } from '@/types/auth';
+import type { Category, Product } from '@/types/catalog';
+import { useCart } from '@/context/CartContext';
+import { useToast } from '@/context/ToastContext';
+import { ProductCard } from '@/components/public/ProductCard';
+import { PublicShell } from '@/components/public/PublicShell';
+import { Spinner } from '@/components/ui/Spinner';
+function queryOf(params: URLSearchParams) { return { search: params.get('search') ?? '', category: params.get('category') ?? '', page: Number(params.get('page') ?? 1) || 1, sort: params.get('sort') ?? 'created_at', direction: params.get('direction') ?? 'desc' }; }
+export default function Home() { const params = useSearchParams(); const router = useRouter(); const query = useMemo(() => queryOf(params), [params]); const [search, setSearch] = useState(query.search); const [previousSearch, setPreviousSearch] = useState(query.search); if (previousSearch !== query.search) { setPreviousSearch(query.search); setSearch(query.search); } const [categories, setCategories] = useState<Category[]>([]); const [products, setProducts] = useState<Product[]>([]); const [meta, setMeta] = useState({ current_page: 1, limit: 12, total: 0, last_page: 1 }); const [loading, setLoading] = useState(true); const [error, setError] = useState(''); const [retry, setRetry] = useState(0); const request = useRef(0); const { addItem } = useCart(); const { showToast } = useToast();
+  const update = useCallback((values: Record<string, string | number | null>) => { const next = new URLSearchParams(params.toString()); Object.entries(values).forEach(([key, value]) => value === null || value === '' ? next.delete(key) : next.set(key, String(value))); router.replace(next.toString() ? `/?${next}` : '/'); }, [params, router]);
+  useEffect(() => { const timer = setTimeout(() => { if (search.trim() !== query.search) update({ search: search.trim() || null, page: 1 }); }, 400); return () => clearTimeout(timer); }, [query.search, search, update]);
+  useEffect(() => { const c = new AbortController(); getPublicCategories(c.signal).then(setCategories).catch(() => undefined); return () => c.abort(); }, []);
+  useEffect(() => { const c = new AbortController(); const id = ++request.current; getPublicProducts({ ...query, limit: 12 }, c.signal).then((response) => { if (c.signal.aborted || id !== request.current) return; setProducts(response.data); setMeta(response.meta); setError(''); setLoading(false); }).catch((reason) => { if (reason instanceof DOMException && reason.name === 'AbortError') return; if (!c.signal.aborted && id === request.current) { setError(reason instanceof ApiError ? reason.message : 'Gagal memuat katalog.'); setLoading(false); } }); return () => c.abort(); }, [query, retry]);
+  const reset = () => { setSearch(''); update({ search: null, category: null, page: null, sort: null, direction: null }); };
+  return <PublicShell><section className="space-y-6"><div><h1 className="font-display text-4xl font-bold text-spruce">Katalog Produk</h1><p className="mt-2 text-slate">Perlengkapan outdoor pilihan untuk perjalananmu.</p></div><div className="flex flex-wrap gap-3 rounded border border-line bg-snow p-4"><label className="min-w-[220px] flex-1 text-sm font-semibold">Cari produk<input value={search} onChange={(e) => setSearch(e.target.value)} className="mt-1 h-10 w-full rounded border border-stone px-3 font-normal" placeholder="Cari nama produk" /></label><label className="text-sm font-semibold">Kategori<select value={query.category} onChange={(e) => update({ category: e.target.value || null, page: 1 })} className="mt-1 h-10 rounded border border-stone px-3 font-normal"><option value="">Semua</option>{categories.map((category) => <option key={category.id} value={category.slug}>{category.name}</option>)}</select></label><label className="text-sm font-semibold">Urutkan<select value={`${query.sort}:${query.direction}`} onChange={(e) => { const [sort, direction] = e.target.value.split(':'); update({ sort, direction, page: 1 }); }} className="mt-1 h-10 rounded border border-stone px-3 font-normal"><option value="created_at:desc">Terbaru</option><option value="price:asc">Harga terendah</option><option value="price:desc">Harga tertinggi</option><option value="name:asc">Nama A-Z</option></select></label></div>{error ? <div className="rounded border border-danger/30 bg-danger-soft p-4 text-danger" role="alert">{error}<button type="button" onClick={() => setRetry((v) => v + 1)} className="ml-3 underline">Coba lagi</button></div> : loading ? <div className="flex min-h-52 items-center justify-center"><Spinner className="h-6 w-6" label="Memuat produk..." /></div> : products.length === 0 ? <div className="rounded border border-line bg-snow p-8 text-center"><p className="font-semibold">Produk tidak ditemukan</p><button type="button" onClick={reset} className="mt-3 text-glacier underline">Reset filter</button></div> : <><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{products.map((product) => <ProductCard key={product.id} product={product} onAdd={(item) => { const message = addItem({ ...item, description: item.description ?? null, category: item.category ?? null }); showToast(message ?? 'Ditambahkan ke keranjang.', message ? 'info' : 'success'); }} />)}</div><div className="flex items-center justify-between text-sm"><span>{meta.total} produk</span><div className="flex gap-3"><button disabled={meta.current_page <= 1} onClick={() => update({ page: meta.current_page - 1 })} className="rounded border border-stone px-3 py-2 disabled:opacity-50">Sebelumnya</button><span>Halaman {meta.current_page} dari {meta.last_page}</span><button disabled={meta.current_page >= meta.last_page} onClick={() => update({ page: meta.current_page + 1 })} className="rounded border border-stone px-3 py-2 disabled:opacity-50">Berikutnya</button></div></div></>}</section></PublicShell>; }
