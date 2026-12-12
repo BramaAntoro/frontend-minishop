@@ -142,17 +142,17 @@ Dokumen ini mendefinisikan kebutuhan fungsional frontend MiniShop. Sumbernya ada
 ## 5. Kebutuhan Fungsional — Admin
 
 ### FR-AUTH-01 Login
-- [ ] `POST /api/login` dengan `email` dan `password`. Response berisi `token` dan `user`.
-- [ ] Error `422` dan kredensial salah ditampilkan pada form. Error `429` (5 request/menit per IP) menampilkan pesan tunggu.
-- [ ] Jika berhasil, simpan token dan arahkan ke `/admin`.
+- [x] `POST /api/login` dengan `email` dan `password`. Response berisi `token` dan `user`.
+- [x] Error `422` dan kredensial salah ditampilkan pada form. Error `429` (5 request/menit per IP) menampilkan pesan tunggu.
+- [x] Jika berhasil, simpan token dan arahkan ke `/admin`.
 
 ### FR-AUTH-02 Proteksi route
-- [ ] Semua `/admin/*` kecuali `/admin/login` mensyaratkan token.
-- [ ] Tanpa token, arahkan ke `/admin/login`.
-- [ ] Setiap request admin mengirim `Authorization: Bearer <token>`.
-- [ ] Response `401` pada request admin: hapus token, arahkan ke login dengan pesan "Sesi berakhir".
+- [x] Semua `/admin/*` kecuali `/admin/login` mensyaratkan token.
+- [x] Tanpa token, arahkan ke `/admin/login`.
+- [x] Setiap request admin mengirim `Authorization: Bearer <token>`.
+- [x] Response `401` pada request admin: hapus token, arahkan ke login dengan pesan "Sesi berakhir".
 - [ ] Response `403`: tampilkan halaman "Tidak punya akses".
-- [ ] Token Sanctum tidak punya masa kedaluwarsa dan tidak ada refresh, sehingga satu-satunya penanda sesi habis adalah `401`.
+- [x] Token Sanctum tidak punya masa kedaluwarsa dan tidak ada refresh, sehingga satu-satunya penanda sesi habis adalah `401`.
 
 > **Keputusan terbuka — penyimpanan token:**
 > (a) `localStorage`: sederhana, tetapi terekspos ke XSS.
@@ -160,7 +160,7 @@ Dokumen ini mendefinisikan kebutuhan fungsional frontend MiniShop. Sumbernya ada
 > Untuk skala technical test, opsi (a) dapat diterima dan dicatat di Known Limitations.
 
 ### FR-AUTH-03 Logout
-- [ ] `POST /api/logout`. Apa pun hasilnya, hapus token lokal dan arahkan ke login.
+- [x] `POST /api/logout`. Apa pun hasilnya, hapus token lokal dan arahkan ke login.
 
 ### FR-ADM-PRD-01 Daftar produk
 - [ ] `GET /api/admin/products` dengan pagination (default `limit` 10).
@@ -213,8 +213,8 @@ Dokumen ini mendefinisikan kebutuhan fungsional frontend MiniShop. Sumbernya ada
 ## 6. Kebutuhan Lintas Fitur
 
 ### Integrasi API
-- [ ] Satu API client terpusat (base URL dari `NEXT_PUBLIC_API_URL`) yang menangani: header `Accept: application/json`, penyisipan token untuk request admin, dan normalisasi error.
-- [ ] Normalisasi respons error:
+- [x] Satu API client terpusat (base URL dari `NEXT_PUBLIC_API_URL`) yang menangani: header `Accept: application/json`, penyisipan token untuk request admin, dan normalisasi error.
+- [x] Normalisasi respons error:
   - `422` → `{ message, errors }`.
   - `409` → `{ success: false, message, data? }`.
   - `401`, `403`, `404`, `405`, `429`, `500` → `{ message }`.
@@ -233,7 +233,7 @@ Dokumen ini mendefinisikan kebutuhan fungsional frontend MiniShop. Sumbernya ada
 
 ### Keamanan sisi client
 - [ ] Tidak menampilkan HTML mentah dari data API (hindari `dangerouslySetInnerHTML`).
-- [ ] Token tidak dicatat ke log atau URL.
+- [x] Token tidak dicatat ke log atau URL.
 
 ---
 
@@ -254,7 +254,7 @@ Akun admin dev dari seeder: `admin@minishop.com` / `password`. Jangan di-hardcod
 - [ ] Checkout sukses mengosongkan cart dan menampilkan ringkasan order. Checkout gagal karena stok (`422`) menandai item terkait tanpa menghapus cart.
 - [ ] Klik ganda pada tombol checkout hanya mengirim satu request.
 - [ ] Admin dapat login, melakukan CRUD produk dan kategori, serta melihat daftar dan detail order.
-- [ ] Halaman admin tidak dapat diakses tanpa token; `401` mengembalikan pengguna ke login.
+- [x] Halaman admin tidak dapat diakses tanpa token; `401` mengembalikan pengguna ke login.
 - [ ] Hapus kategori menangani ketiga kondisi (`409` produk aktif, `409` butuh konfirmasi, `200`).
 - [ ] Semua halaman dapat dipakai pada lebar layar ponsel.
 
