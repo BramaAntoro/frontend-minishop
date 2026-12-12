@@ -7,7 +7,7 @@ import { getAdminOrder } from '@/lib/adminOrders';
 import { formatRupiah } from '@/lib/format';
 import { ApiError } from '@/types/auth';
 import type { OrderDetail } from '@/types/order';
-import { ORDERS_RETURN_STORAGE_KEY } from '@/app/admin/orders/page';
+import { ORDERS_RETURN_STORAGE_KEY } from '@/lib/adminOrdersReturn';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { FormError } from '@/components/ui/FormError';
 import { Spinner } from '@/components/ui/Spinner';
