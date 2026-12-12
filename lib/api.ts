@@ -93,6 +93,7 @@ export async function apiFetch<T = unknown>(
     const errorBody = (payload && typeof payload === 'object' ? payload : {}) as {
       message?: unknown;
       errors?: unknown;
+      data?: unknown;
     };
 
     const message =
@@ -118,7 +119,7 @@ export async function apiFetch<T = unknown>(
       }
     }
 
-    throw new ApiError(response.status, message, errors);
+    throw new ApiError(response.status, message, errors, errorBody.data);
   }
 
   return payload as T;

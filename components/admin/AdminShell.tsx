@@ -14,7 +14,7 @@ interface NavItem {
 
 const ADMIN_NAV_ITEMS: NavItem[] = [
   { label: 'Produk', href: '/admin/products' },
-  { label: 'Kategori', disabled: true },
+  { label: 'Kategori', href: '/admin/categories' },
   { label: 'Order', disabled: true },
 ];
 

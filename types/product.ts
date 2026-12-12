@@ -3,6 +3,12 @@ export interface Category {
   name: string;
   slug: string;
   products_count?: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface CategoryPayload {
+  name: string;
 }
 
 export interface ProductCategoryRef {

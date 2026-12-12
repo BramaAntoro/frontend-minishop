@@ -163,38 +163,38 @@ Dokumen ini mendefinisikan kebutuhan fungsional frontend MiniShop. Sumbernya ada
 - [x] `POST /api/logout`. Apa pun hasilnya, hapus token lokal dan arahkan ke login.
 
 ### FR-ADM-PRD-01 Daftar produk
-- [ ] `GET /api/admin/products` dengan pagination (default `limit` 10).
-- [ ] Filter: `search`, `category_id`, `status` (`active` / `trashed` / `all`, default `all`).
-- [ ] Sort: `name`, `price`, `stock`, `created_at`, dengan `direction`.
-- [ ] Kolom: gambar kecil, nama, kategori, harga, stok, status (aktif atau terhapus), aksi.
-- [ ] Produk berstatus terhapus hanya tampil (read-only); tidak ada aksi edit, hapus, maupun restore.
+- [x] `GET /api/admin/products` dengan pagination (default `limit` 10).
+- [x] Filter: `search`, `category_id`, `status` (`active` / `trashed` / `all`, default `all`).
+- [x] Sort: `name`, `price`, `stock`, `created_at`, dengan `direction`.
+- [x] Kolom: gambar kecil, nama, kategori, harga, stok, status (aktif atau terhapus), aksi.
+- [x] Produk berstatus terhapus hanya tampil (read-only); tidak ada aksi edit, hapus, maupun restore.
 
 ### FR-ADM-PRD-02 Tambah produk
-- [ ] `POST /api/admin/products`.
-- [ ] Field: `name`, `category_id` (dropdown dari daftar kategori), `price`, `stock`, `description`, `image_url`.
-- [ ] Validasi client: `price` ≥ 1000, `stock` ≥ 0 dan bilangan bulat, `image_url` berawalan `http://` atau `https://`.
-- [ ] Error `422` dipetakan ke field masing-masing.
-- [ ] Pratinjau gambar dari URL pada form.
+- [x] `POST /api/admin/products`.
+- [x] Field: `name`, `category_id` (dropdown dari daftar kategori), `price`, `stock`, `description`, `image_url`.
+- [x] Validasi client: `price` ≥ 1000, `stock` ≥ 0 dan bilangan bulat, `image_url` berawalan `http://` atau `https://`.
+- [x] Error `422` dipetakan ke field masing-masing.
+- [x] Pratinjau gambar dari URL pada form.
 
 ### FR-ADM-PRD-03 Edit produk
-- [ ] Data awal dari `GET /api/admin/products/{id}` (hanya produk aktif; `404` untuk produk terhapus).
+- [x] Data awal dari `GET /api/admin/products/{id}` (hanya produk aktif; `404` untuk produk terhapus).
 - [ ] Simpan dengan `PUT` (penuh) atau `PATCH` (parsial). Form edit mengirim data penuh melalui `PUT`.
 
 ### FR-ADM-PRD-04 Hapus produk
-- [ ] Dialog konfirmasi, lalu `DELETE /api/admin/products/{id}` (soft delete).
-- [ ] Setelah berhasil, daftar dimuat ulang dan notifikasi sukses ditampilkan.
+- [x] Dialog konfirmasi, lalu `DELETE /api/admin/products/{id}` (soft delete).
+- [x] Setelah berhasil, daftar dimuat ulang dan notifikasi sukses ditampilkan.
 
 ### FR-ADM-CAT-01 Kelola kategori
-- [ ] Daftar dari `GET /api/admin/categories` (pagination, `search`, sort `name` / `created_at`), dengan `products_count`.
-- [ ] Tambah dengan `POST` (field `name`; slug dibuat otomatis oleh backend).
-- [ ] Edit dengan `PATCH` (nama dan slug diperbarui oleh backend).
-- [ ] Detail dengan `GET /api/admin/categories/{id}` bila diperlukan form edit.
+- [x] Daftar dari `GET /api/admin/categories` (pagination, `search`, sort `name` / `created_at`), dengan `products_count`.
+- [x] Tambah dengan `POST` (field `name`; slug dibuat otomatis oleh backend).
+- [x] Edit dengan `PATCH` (nama dan slug diperbarui oleh backend).
+- [x] Detail dengan `GET /api/admin/categories/{id}` bila diperlukan form edit.
 
 ### FR-ADM-CAT-02 Hapus kategori (alur `409`)
-- [ ] Kirim `DELETE /api/admin/categories/{id}`.
-- [ ] Jika `409` tanpa `data.requires_confirmation`: kategori masih punya produk aktif. Tampilkan pesan dari backend dan jangan ulangi request.
-- [ ] Jika `409` dengan `data.requires_confirmation = true`: tampilkan dialog dengan `message` dan `trashed_products_count`. Jika admin menyetujui, kirim ulang `DELETE ...?confirm=true`.
-- [ ] Jika `200`: muat ulang daftar dan tampilkan notifikasi sukses.
+- [x] Kirim `DELETE /api/admin/categories/{id}`.
+- [x] Jika `409` tanpa `data.requires_confirmation`: kategori masih punya produk aktif. Tampilkan pesan dari backend dan jangan ulangi request.
+- [x] Jika `409` dengan `data.requires_confirmation = true`: tampilkan dialog dengan `message` dan `trashed_products_count`. Jika admin menyetujui, kirim ulang `DELETE ...?confirm=true`.
+- [x] Jika `200`: muat ulang daftar dan tampilkan notifikasi sukses.
 
 ### FR-ADM-ORD-01 Daftar order
 - [ ] `GET /api/admin/orders` dengan pagination (default `limit` 10).
@@ -218,17 +218,17 @@ Dokumen ini mendefinisikan kebutuhan fungsional frontend MiniShop. Sumbernya ada
   - `422` → `{ message, errors }`.
   - `409` → `{ success: false, message, data? }`.
   - `401`, `403`, `404`, `405`, `429`, `500` → `{ message }`.
-- [ ] Respons paginated: baca `data`, `meta` (`current_page`, `limit`, `total`, `last_page`), dan `links`.
-- [ ] Parameter `limit` maksimal 100. Frontend tidak mengirim nilai lebih besar.
+- [x] Respons paginated: baca `data`, `meta` (`current_page`, `limit`, `total`, `last_page`), dan `links`.
+- [x] Parameter `limit` maksimal 100. Frontend tidak mengirim nilai lebih besar.
 - [ ] Backend mengizinkan CORS hanya untuk origin pada `FRONTEND_URL` (default `http://localhost:3000`).
 
 ### UX dan tampilan
-- [ ] Responsif: mobile, tablet, desktop. Tabel admin dapat di-scroll horizontal atau berubah menjadi kartu pada layar kecil.
-- [ ] Setiap data fetch punya state *loading*, *empty*, dan *error*.
-- [ ] Notifikasi (toast) untuk aksi berhasil atau gagal.
-- [ ] Dialog konfirmasi untuk aksi destruktif (hapus produk, hapus kategori, kosongkan cart).
-- [ ] Format mata uang Rupiah (`Intl.NumberFormat('id-ID')`) dan tanggal lokal.
-- [ ] Aksesibilitas dasar: label pada input, fokus terlihat, navigasi keyboard pada dialog, `alt` pada gambar.
+- [x] Responsif: mobile, tablet, desktop. Tabel admin dapat di-scroll horizontal atau berubah menjadi kartu pada layar kecil.
+- [x] Setiap data fetch punya state *loading*, *empty*, dan *error*.
+- [x] Notifikasi (toast) untuk aksi berhasil atau gagal.
+- [x] Dialog konfirmasi untuk aksi destruktif (hapus produk, hapus kategori, kosongkan cart).
+- [x] Format mata uang Rupiah (`Intl.NumberFormat('id-ID')`) dan tanggal lokal.
+- [x] Aksesibilitas dasar: label pada input, fokus terlihat, navigasi keyboard pada dialog, `alt` pada gambar.
 - [ ] Gambar dari URL eksternal: sediakan *fallback* saat gagal dimuat. Domain gambar (misal `picsum.photos`) perlu dikonfigurasi di `next.config` jika memakai `next/image`.
 
 ### Keamanan sisi client
@@ -255,8 +255,8 @@ Akun admin dev dari seeder: `admin@minishop.com` / `password`. Jangan di-hardcod
 - [ ] Klik ganda pada tombol checkout hanya mengirim satu request.
 - [ ] Admin dapat login, melakukan CRUD produk dan kategori, serta melihat daftar dan detail order.
 - [x] Halaman admin tidak dapat diakses tanpa token; `401` mengembalikan pengguna ke login.
-- [ ] Hapus kategori menangani ketiga kondisi (`409` produk aktif, `409` butuh konfirmasi, `200`).
-- [ ] Semua halaman dapat dipakai pada lebar layar ponsel.
+- [x] Hapus kategori menangani ketiga kondisi (`409` produk aktif, `409` butuh konfirmasi, `200`).
+- [x] Semua halaman dapat dipakai pada lebar layar ponsel.
 
 ---
 
