@@ -1,0 +1,4 @@
+'use client';
+import Link from 'next/link';
+import { useCart } from '@/context/CartContext';
+export function PublicShell({ children }: { children: React.ReactNode }) { const { totalQuantity, hydrated } = useCart(); return <div className="min-h-screen bg-fog"><header className="border-b border-line bg-snow"><div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4"><Link href="/" className="font-display text-2xl font-bold text-spruce">MiniShop</Link><nav className="flex items-center gap-5 text-sm font-semibold"><Link href="/" className="text-spruce hover:text-glacier">Katalog</Link><Link href="/cart" aria-label="Keranjang" className="text-spruce">Keranjang ({hydrated ? totalQuantity : '…'})</Link></nav></div></header><main className="mx-auto max-w-6xl px-4 py-8">{children}</main><footer className="mt-12 border-t border-line bg-snow px-4 py-6 text-center text-sm text-slate">© MiniShop</footer></div>; }
