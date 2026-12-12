@@ -17,7 +17,7 @@ const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeS
 
 export default function AdminOrderDetailPage() {
   const { id } = useParams<{ id: string }>(); const [order, setOrder] = useState<OrderDetail | null>(null); const [state, setState] = useState<'loading' | 'ready' | 'not_found' | 'error'>('loading'); const [error, setError] = useState(''); const [retry, setRetry] = useState(0);
-  const backUrl = typeof window === 'undefined' ? '/admin/orders' : window.sessionStorage.getItem(ORDERS_RETURN_STORAGE_KEY) || '/admin/orders';
+  const backUrl = typeof window === 'undefined' || !ORDERS_RETURN_STORAGE_KEY ? '/admin/orders' : window.sessionStorage.getItem(ORDERS_RETURN_STORAGE_KEY) || '/admin/orders';
   useEffect(() => { const controller = new AbortController(); getAdminOrder(id, controller.signal).then((data) => { if (!controller.signal.aborted) { setOrder(data); setState('ready'); } }).catch((reason) => { if (reason instanceof DOMException && reason.name === 'AbortError') return; if (reason instanceof ApiError && reason.status === 404) setState('not_found'); else { setError(reason instanceof ApiError ? reason.message : 'Gagal memuat detail order.'); setState('error'); } }); return () => controller.abort(); }, [id, retry]);
   if (state === 'loading') return <div className="flex min-h-[240px] items-center justify-center"><Spinner className="h-5 w-5" label="Memuat detail order..." /></div>;
   if (state === 'not_found') return <div className="max-w-lg rounded border border-line bg-snow p-6"><h1 className="font-display text-2xl font-bold text-spruce">Order tidak ditemukan</h1><Link href={backUrl} className="mt-5 inline-flex h-10 items-center rounded bg-spruce px-4 text-sm font-semibold text-snow">Kembali ke daftar</Link></div>;
