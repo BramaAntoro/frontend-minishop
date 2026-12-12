@@ -1,13 +1,30 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { Suspense, useEffect, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { Spinner } from '@/components/ui/Spinner';
 import { FormError } from '@/components/ui/FormError';
 
-export default function AdminLayout({ children }: { children: ReactNode }) {
+function AdminGuardSkeleton() {
+  return (
+    <div className="min-h-screen bg-fog lg:flex">
+      <div className="hidden lg:block lg:w-60 lg:shrink-0 lg:bg-spruce" aria-hidden="true" />
+      <div className="flex flex-1 flex-col p-4 md:p-6 lg:p-8">
+        <div className="mx-auto w-full max-w-[1200px] space-y-4">
+          <div className="flex items-center gap-3">
+            <Spinner className="h-5 w-5 text-spruce" label="Memuat panel admin..." />
+          </div>
+          <div className="h-8 w-64 rounded-[6px] bg-mist" aria-hidden="true" />
+          <div className="h-32 w-full rounded-[6px] bg-mist" aria-hidden="true" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AdminLayoutInner({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, status, networkError, retryAuth } = useAuth();
@@ -20,7 +37,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     }
 
     if (status === 'unauthenticated' && !networkError) {
-      const nextPath = pathname || '/admin';
+      const nextPath = pathname || '/admin/products';
       router.replace(`/admin/login?next=${encodeURIComponent(nextPath)}`);
     }
   }, [isLoginPage, networkError, pathname, router, status]);
@@ -54,21 +71,16 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   }
 
   if (status === 'loading' || status === 'unauthenticated' || user?.role !== 'admin') {
-    return (
-      <div className="min-h-screen bg-fog lg:flex">
-        <div className="hidden lg:block lg:w-60 lg:shrink-0 lg:bg-spruce" aria-hidden="true" />
-        <div className="flex flex-1 flex-col p-4 md:p-6 lg:p-8">
-          <div className="mx-auto w-full max-w-[1200px] space-y-4">
-            <div className="flex items-center gap-3">
-              <Spinner className="h-5 w-5 text-spruce" label="Memuat panel admin..." />
-            </div>
-            <div className="h-8 w-64 rounded-[6px] bg-mist" aria-hidden="true" />
-            <div className="h-32 w-full rounded-[6px] bg-mist" aria-hidden="true" />
-          </div>
-        </div>
-      </div>
-    );
+    return <AdminGuardSkeleton />;
   }
 
   return <AdminShell>{children}</AdminShell>;
+}
+
+export default function AdminLayout({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={<AdminGuardSkeleton />}>
+      <AdminLayoutInner>{children}</AdminLayoutInner>
+    </Suspense>
+  );
 }

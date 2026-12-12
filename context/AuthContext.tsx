@@ -6,11 +6,10 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import {
   getUserRequest,
   loginRequest,
@@ -41,12 +40,6 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
-  const pathnameRef = useRef(pathname);
-
-  useEffect(() => {
-    pathnameRef.current = pathname;
-  }, [pathname]);
 
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -64,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setUnauthorizedHandler(() => {
       clearLocalSession();
-      if (pathnameRef.current !== '/admin/login') {
+      if (typeof window !== 'undefined' && window.location.pathname !== '/admin/login') {
         router.replace('/admin/login?expired=1');
       }
     });
@@ -138,7 +131,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const latestToken = getStoredToken();
       if (!latestToken) {
         clearLocalSession();
-        if (pathnameRef.current?.startsWith('/admin') && pathnameRef.current !== '/admin/login') {
+        const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
+        if (currentPath.startsWith('/admin') && currentPath !== '/admin/login') {
           router.replace('/admin/login');
         }
         return;

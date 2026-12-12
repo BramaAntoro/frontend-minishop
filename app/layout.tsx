@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Barlow_Condensed, Public_Sans } from 'next/font/google';
 import { AuthProvider } from '@/context/AuthContext';
+import { ToastProvider } from '@/context/ToastContext';
 import './globals.css';
 
 const display = Barlow_Condensed({
@@ -26,7 +27,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="id" className={`${display.variable} ${sans.variable} h-full antialiased`}>
       <body className="min-h-full bg-fog text-spruce font-sans">
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </AuthProvider>
       </body>
     </html>
   );

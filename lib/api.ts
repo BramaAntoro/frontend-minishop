@@ -56,7 +56,7 @@ export async function apiFetch<T = unknown>(
 
   const headers: Record<string, string> = {
     Accept: 'application/json',
-    'Content-Type': 'application/json',
+    ...(fetchOptions.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
     ...customHeaders,
   };
 
@@ -70,7 +70,10 @@ export async function apiFetch<T = unknown>(
       ...fetchOptions,
       headers,
     });
-  } catch {
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err;
+    }
     throw new ApiError(0, NETWORK_ERROR_MESSAGE);
   }
 

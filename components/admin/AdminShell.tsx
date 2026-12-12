@@ -57,7 +57,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const renderNavLinks = () => (
     <nav aria-label="Navigasi admin" className="flex-1 space-y-1 px-3 py-4">
       {ADMIN_NAV_ITEMS.map((item) => {
-        const isActive = item.href ? pathname === item.href : false;
+        const isActive = item.href
+          ? pathname === item.href || pathname.startsWith(`${item.href}/`)
+          : false;
 
         if (item.disabled || !item.href) {
           return (
